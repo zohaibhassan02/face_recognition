@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+        button {
+            font-size: 18px;
+            padding: 5px 30px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+            margin-bottom: 0px;
+            padding-bottom:0px;
+            margin-right: 27px;
+            
+        }
+        #startBtn {
+            background-color: green;
+            color: white;
+        }
+        
+        #stopBtn {
+            background-color: #4eafda;
+            color: white;
+        }
+        #camera-container {
+            position: absolute;
+            top: 140px;
+            right: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end; 
+            padding: 200px;
+            padding-top:55px;
+
+        }
+        img {
+            margin-top: 10px;
+            border: 2px solid black;
+        }
+        .button-container {
+            margin-top: 10px;
+        }
+        h2 {
+            margin-bottom: 0px;
+            padding-bottom:0px;
+            color:#01acf1;
+            margin-top: 10px;
+            padding-top:0px;
+            margin-left: 444px;
+        }
+        h5 {
+            text-align: center;
+            margin-bottom: 0px;
+            padding-bottom:0px;
+            margin-top: 0px;
+            padding-top:0px;
+        }
+        #image-container img {
+        width: 300px; 
+        border-radius: 10px;
+    }
+
+    #image-container {
+    display: flex;
+    gap: 50px;
+    }
+
+    .column {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        text-align: center;
+    }
+
+    #recognized-face-0, #recognized-face-1, #recognized-face-2,
+    #recognized-face-3, #recognized-face-4,
+    #unknown-face-0, #unknown-face-1, #unknown-face-2,
+    #unknown-face-3, #unknown-face-4 {
+        max-width: 140px;
+        height: 100px;
+        border-radius: 10px;
+        object-fit: fill;
+        border: 2px solid black;
+    }
+
+    </style>
+</head>
+<body>
+    <h2>Real-Time Face Recognition</h2>
+    
+    <div id="camera-container">
+        <img id="video_feed" src="" width="440" height="280">
+        <div class="button-container">
+            <button id="startBtn" onclick="startCamera()" >Open Camera</button>
+            <button id="stopBtn" onclick="stopCamera()">Close Camera</button>
+        </div>
+    </div>
+
+    <div id="image-container">
+        <div class="column">
+            <h7>Recognized Face</h7>
+            <img id="recognized-face-0" src="" alt="Recognized Face 0">
+            <div id="recognized-label-0"></div>
+
+            <img id="recognized-face-1" src="" alt="Recognized Face 1">
+            <div id="recognized-label-1"></div>
+
+            <img id="recognized-face-2" src="" alt="Recognized Face 2">
+            <div id="recognized-label-2"></div>
+
+            <img id="recognized-face-3" src="" alt="Recognized Face 3">
+            <div id="recognized-label-3"></div>
+        </div>
+        <div class="column">
+            <h7>Unknown Face</h7>
+            <img id="unknown-face-0" src="" alt="Unknown Face 0">
+            <p id="unknown-label-0"></p>
+
+            <img id="unknown-face-1" src="" alt="Unknown Face 1">
+            <p id="unknown-label-1"></p>
+
+            <img id="unknown-face-2" src="" alt="Unknown Face 2">
+            <p id="unknown-label-2"></p>
+
+            <img id="unknown-face-3" src="" alt="Unknown Face 3">
+            <p id="unknown-label-3"></p>
+        </div>
+    </div>
+
+    <script>
+        function startCamera() {
+            fetch('/start_camera')
+                .then(response => response.json())
+                .then(data => {
+                    console.log(data.status);
+                    document.getElementById("video_feed").src = "/video_feed";
+                });
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("video_feed").src = "https://cdn-icons-png.flaticon.com/512/11082/11082044.png";
+});
+
+function stopCamera() {
+    fetch('/stop_camera')
+        .then(response => response.json())
+        .then(data => {
+            console.log(data.status);
+            document.getElementById("video_feed").src = "https://cdn-icons-png.flaticon.com/512/11082/11082044.png";
+        })
+        .catch(error => console.error('Error stopping camera:', error));
+
+}
+
+const noImagePlaceholder = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIALQAvwMBIgACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAABAUCAwYBB//EADYQAQACAQIFAgIHBgcAAAAAAAABAgMEEQUSMUFRISJSYRNxgZGhscEyNEJi8PEVIyQzcpLR/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAEC/8QAFhEBAQEAAAAAAAAAAAAAAAAAAAER/9oADAMBAAIRAxEAPwD6WA0yAAAAAAAABETM7RG8+Ib6aLU36YpiPn6A0CX/AIbqdulf+zTm0+bB/uUmI89YFagBAAAAAAAAAAAAAAAABYaThs3iL596x2rHU4XpYvb6a8e2s+2PMrZLVYYsOPDG2OkV+pmCKPLVi9ZraImJ6xL0BR6vRZMWa0Y6XtTrExG+yL0naXTI+r0lNTXpEXjpZdTFCPb1tS81tG1onaYeKgAAAAAAAAAAAAREzO0dRu0VebV4o/m3+4F5gxxhw0xx/DDYDLQAAAAACp4xjiuWmSP4o2n7Fet+MR/p6T4v+kqhqIACAAAAAAAAAACTw399x/b+UozfoJ5dZin57Cr8BlQAAAAAEHjH7rX/AJx+UqdbcZn/ACccebb/AIKlqJQAQAAAAAAAAAAT+F6amWZy339kxy+vdAWnBbe3LXxMSVVkAyoAAAAACPrNNXU49rb81YnlmPKhdJeeWlrT2jdzaxKAKgAAAAAAAAAAlcOzRh1Mc07VtHLM+EUB0wg8JyTfTzSZ3mk/gnMtAAAAAPJmIjeekAicTzxi09qb++8bRHy7qVllvOTJa9pmZtO/qxaQAEAAAAAAAAAAAATOFZox6jltPpeNvt7LpzK64dq51FJpf9uses+UqxMARQABG4jmjFpbevut7YSJnaN1Dq9TbU5eafSsfsx4WDQArIAAAAAAAAAAAAAAseCx78s+Ij9VctuDV2w5Lebbfd/cqrABlQABzMxtMx4dM53U15NRlr4tKxK1gKgAAAAAAAAAAAAPaVte0VpWbTPaIWGn4Xafdnty/wAteoqFgw3z3imON57z2hfYMVcGKuOvSO/l7jx0xV5cdYrHyZpaoAgAAK7iektefpsUbzt7ojv81iA5kXmp0OLPvbbkv8Ufqq9To82DeZjmp8VWtRHAEAAAAAAAStJosmo2tPtx/FPf6hUWsTaYrWJmZ6RCw0/DL292eeSPhjqsNPpsWnjbHX172nrLcmmNeHDjw12x0iv6tgIoAAAAAAAAACJqOH4c281j6O3mOn3KvUaTLp/W9d6/FHRfnVdHMi31XDaZN7YdqW8dp/8AFVkx3xXmmSs1tHaVRiAIAyx0nJkrSOtp2BM4bo4zT9Llj2RPpHxLjoxx0jHStKxtFY2hky0AAAAAAAAAAAAAAAANOp09NRj5bx69rd4bgHN5cdsOS2O8esMVrxjDvSuaI9Y9J+r+vzVTSCVwyInWU37bz+DwBegMqAAAAAAAAAAAAAAAAAAj6+InR5d/h3UILEr/2Q=="; 
+
+let recognizedImages = [];
+let unknownImages = [];
+let recognizedLabels = [];
+let unknownLabels = [];
+
+function updateImages() {
+    fetch('/get_latest_faces', { cache: "no-store" })
+        .then(response => response.json())
+        .then(data => {
+            if (data.recognized && data.recognized.length) {
+                recognizedImages = data.recognized.reverse();
+                recognizedLabels = data.recognized_labels.reverse();
+            } else {
+                recognizedImages = [noImagePlaceholder];
+                recognizedLabels = ["No Image"];
+            }
+
+            if (data.unknown && data.unknown.length) {
+                unknownImages = data.unknown.reverse();
+                unknownLabels = data.unknown_labels.reverse();
+            } else {
+                unknownImages = [noImagePlaceholder];
+                unknownLabels = ["No Image"];
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching images:", error);
+            recognizedImages = [noImagePlaceholder];
+            unknownImages = [noImagePlaceholder];
+            recognizedLabels = ["Error Loading Image"];
+            unknownLabels = ["Error Loading Image"];
+        });
+}
+
+function changeImages() {
+    const timestamp = new Date().getTime();
+    
+    document.querySelectorAll("[id^='recognized-face']").forEach((element, index) => {
+        if (index < recognizedImages.length) {
+            element.src = recognizedImages[index] + "?timestamp=" + timestamp;
+            document.getElementById(`recognized-label-${index}`).innerText = recognizedLabels[index] || "Unknown";
+        } else {
+            element.src = noImagePlaceholder;
+            document.getElementById(`recognized-label-${index}`).innerText = "No Image";
+        }
+    });
+    
+    document.querySelectorAll("[id^='unknown-face']").forEach((element, index) => {
+        if (index < unknownImages.length) {
+            element.src = unknownImages[index] + "?timestamp=" + timestamp;
+            document.getElementById(`unknown-label-${index}`).innerText = unknownLabels[index] || "Unknown";
+        } else {
+            element.src = noImagePlaceholder;
+            document.getElementById(`unknown-label-${index}`).innerText = "No Image";
+        }
+    });
+}
+
+// Set default placeholder images on page load
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[id^='recognized-face']").forEach(element => {
+        element.src = noImagePlaceholder;
+    });
+    document.querySelectorAll("[id^='unknown-face']").forEach(element => {
+        element.src = noImagePlaceholder;
+    });
+});
+
+setInterval(updateImages, 5000);
+setInterval(changeImages, 3000);
+updateImages();
+
+</script>
+    <h5>www.paperfree.pk</h5>
+</body>
+</html>
